@@ -11,3 +11,5 @@
 * Никнейм и другая личная информация профиля
 * Публикации (картинки, текст, дата, время, комментарии)
 * Список подписок и подписчиков
+
+[Макет](https://www.figma.com/design/nJT9HnMQXlCBRt72a5n8TG/Untitled?node-id=0-1&t=hWpJcmJuRydwXMa4-1) в Figma
