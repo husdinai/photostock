@@ -1,7 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import './index.css';
-import MainPage from './page';
+import MainPage from './pages/MainPage.js';
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

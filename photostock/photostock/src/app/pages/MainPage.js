@@ -1,32 +1,29 @@
 import { useState, useEffect } from 'react';
-import './MainPage.css';
-import { UploadModal } from '../components/UploadModal';
-import { apiService } from './services/api';
-import { SettingsModal } from '../components/SettingsModal';
-import { PublicationsGrid } from '../components/PublicationsGrid';
-import { ProfileHeader } from '../components/ProfileHeader';
-import { PublicationsHeader } from '../components/PublicationsHeader';
-import { Navigation } from '../components/Navigation'
+import '../styles/MainPage.css';
+import { UploadModal } from '../../components/UploadModal';
+import { apiService } from '../services/api';
+import { SettingsModal } from '../../components/SettingsModal';
+import { PublicationsGrid } from '../../components/PublicationsGrid';
+import { ProfileHeader } from '../../components/ProfileHeader';
+import { PublicationsHeader } from '../../components/PublicationsHeader';
+import { Navigation } from '../../components/Navigation'
+import { FollowersPage } from './FollowersPage';
+import { FeedPage } from './FeedPage';
 
 const MainPage = () => {
+  const [activeTab, setActiveTab] = useState('Главная');
   const [myPublications, setMyPublications] = useState([]);
   const [userProfile, setUserProfile] = useState(null);
-  const [error, setError] = useState(null);
-  
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
-  
 
-    // Base URL for JSON Server
-  const API_BASE = 'http://localhost:3001';
-
-  // Fetch data on component mount
   useEffect(() => {
     fetchData();
   }, []);
-  
+
   const fetchData = async () => {
     try {
       setLoading(true);
@@ -37,7 +34,9 @@ const MainPage = () => {
         apiService.getUserProfile()
       ]);
       
-      setMyPublications(publications);
+      // Filter to show only current user's publications on main page
+      const myPubs = publications.filter(pub => pub.userId === 1);
+      setMyPublications(myPubs);
       setUserProfile(profile);
     } catch (err) {
       setError('Failed to load data. Please check if JSON Server is running on port 3001.');
@@ -50,31 +49,15 @@ const MainPage = () => {
   const handleUpload = async (publicationData) => {
     const newPublication = await apiService.createPublication(publicationData);
     setMyPublications(prev => [newPublication, ...prev]);
-    alert('Publication added successfully! 🎉');
-  };
-
-  const handleUploadClick = () => {
-    setShowUploadModal(true);
-  };
-
-  const handleSettingsClick = () => {
-    setShowSettingsModal(true);
+    alert('Публикация успешно добавлена! 🎉');
   };
 
   const handleDeletePublication = async (publicationId, event) => {
     event.stopPropagation();
     
-    if (confirm('Вы уверены, что хотите удалить публикацию?')) {
+    if (confirm('Are you sure you want to delete this publication?')) {
       try {
-        const response = await fetch(`${API_BASE}/publications/${publicationId}`, {
-          method: 'DELETE',
-        });
-
-        if (!response.ok) {
-          throw new Error('Failed to delete publication');
-        }
-
-        // Remove from local state
+        await apiService.deletePublication(publicationId);
         setMyPublications(prev => prev.filter(pub => pub.id !== publicationId));
       } catch (err) {
         setError('Failed to delete publication. Please try again.');
@@ -82,6 +65,33 @@ const MainPage = () => {
       }
     }
   };
+
+   const renderMainContent = () => {
+    switch (activeTab) {
+      case 'Главная':
+        return (
+          <>
+          <ProfileHeader 
+            userProfile = {userProfile}
+            onSettingsClick={() => setShowSettingsModal(true)}/>
+          <div className="publications-section">
+            <PublicationsHeader onUploadClick={() => setShowUploadModal(true)} />
+            <PublicationsGrid 
+              publications={myPublications}
+              onDeletePublication={handleDeletePublication}
+            />
+          </div>
+          </>
+        );
+      
+      case 'Подписки':
+        return <FollowersPage />;
+      
+      case 'Новое':
+        return <FeedPage />;
+    }
+  };
+
 
 
   return (
@@ -101,21 +111,11 @@ const MainPage = () => {
 
       <div className="content-container">
         <aside className="sidebar">
-        <Navigation />
+        <Navigation activeTab={activeTab} onTabClick={setActiveTab} />
         </aside>
 
         <main className="main-content">
-          <ProfileHeader 
-            userProfile = {userProfile}
-            publicationsCount = {myPublications?.length} 
-            onSettingsClick={handleSettingsClick}/>
-          <div className="publications-section">
-            <PublicationsHeader onUploadClick={handleUploadClick} />
-            <PublicationsGrid 
-              publications={myPublications}
-              onDeletePublication={handleDeletePublication}
-            />
-          </div>
+        {renderMainContent()}
         </main>
       </div>
     </div>

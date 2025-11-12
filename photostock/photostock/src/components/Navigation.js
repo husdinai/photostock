@@ -1,25 +1,25 @@
 import { useState } from "react";
 
-export const Navigation = () => {
-    const [activeTab, setActiveTab] = useState('Главная');
+export const Navigation = (props) => {
+    const {activeTab, onTabClick} = props
     return (
         <nav className="main-nav">
             <ul>
               <li 
                 className={activeTab === 'Главная' ? 'active' : ''}
-                onClick={() => setActiveTab('Главная')}
+                onClick={() => onTabClick('Главная')}
               >
                 Главная
               </li>
               <li 
                 className={activeTab === 'Подписки' ? 'active' : ''}
-                // onClick={() => setActiveTab('Подписки')} 
+                onClick={() => onTabClick('Подписки')} 
               >
                 Подписки
               </li>
               <li 
                 className={activeTab === 'Новое' ? 'active' : ''}
-                // onClick={() => setActiveTab('Новое')}
+                onClick={() => onTabClick('Новое')}
               >
                 Новое
               </li>

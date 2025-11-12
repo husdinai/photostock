@@ -1,5 +1,5 @@
 export const ProfileHeader = (props) => {
-    const { userProfile, publicationsCount, onSettingsClick } = props
+    const { userProfile, onSettingsClick } = props
     return (
         <div className="profile-header">
           <div className="profile-info">

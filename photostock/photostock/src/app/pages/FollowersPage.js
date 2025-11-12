@@ -1,0 +1,135 @@
+import { useState, useEffect } from 'react';
+import { apiService } from '../services/api';
+
+export const FollowersPage = () => {
+  const [followers, setFollowers] = useState([]);
+  const [following, setFollowing] = useState([]);
+  const [activeTab, setActiveTab] = useState('followers'); 
+
+  useEffect(() => {
+    fetchFollowersData();
+  }, []);
+
+  const fetchFollowersData = async () => {
+    try {
+
+      
+      const [followersData, followingData] = await Promise.all([
+        apiService.getFollowers(),
+        apiService.getFollowing()
+      ]);
+      
+      setFollowers(followersData);
+      setFollowing(followingData);
+    } catch (err) {
+      console.error('Error fetching followers data:', err);
+    }
+  };
+
+  const handleUnfollow = async (followingId, username) => {
+    if (confirm(`Are you sure you want to unfollow ${username}?`)) {
+      try {
+        await apiService.unfollowUser(followingId);
+        setFollowing(prev => prev.filter(f => f.followingId !== followingId));
+      } catch (err) {
+        setError(`Failed to unfollow ${username}. Please try again.`);
+      }
+    }
+  };
+
+  const handleFollowBack = async (followerId, username) => {
+    try {
+      await apiService.followUser(1, followerId);
+      // Обновляем данные после подписки
+      fetchFollowersData();
+      alert(`You are now following ${username}!`);
+    } catch (err) {
+      setError(`Failed to follow ${username}. Please try again.`);
+    }
+  };
+
+  const UserItem = ({ user, isFollowing = false, followId = null }) => (
+    <div className="follower-item">
+      <div className="follower-info">
+        <img src={user?.avatar || 'https://static.thenounproject.com/png/4035892-200.png'} alt={user.username} className="follower-avatar" />
+        <div className="follower-details">
+          <p className="follower-username">{user.username}</p>
+          <p className="follower-name">{user.name}</p>
+        </div>
+      </div>
+      {isFollowing ? (
+        <button 
+          className="unfollow-btn"
+          onClick={() => handleUnfollow(followId, user.username)}
+        >
+          Отписаться
+        </button>
+      ) : (
+        <button className="follow-btn" onClick={() => handleFollowBack(user.followerId || user.id, user.username)}>Подписаться</button>
+      )}
+    </div>
+  );
+
+  return (
+    <div className="followers-page">
+      <div className="followers-header">
+        <div className="followers-tabs">
+          <button 
+            className={`tab-btn ${activeTab === 'followers' ? 'active' : ''}`}
+            onClick={() => setActiveTab('followers')}
+          >
+            Подписчики ({followers.length})
+          </button>
+          <button 
+            className={`tab-btn ${activeTab === 'following' ? 'active' : ''}`}
+            onClick={() => setActiveTab('following')}
+          >
+            Подписки ({following.length})
+          </button>
+        </div>
+      </div>
+
+      <div className="followers-content">
+        {activeTab === 'followers' && (
+          <div className="followers-list">
+            <h3>Люди, которые подписаны на Вас</h3>
+            {followers.length === 0 ? (
+              <div className="empty-followers">
+                <p>У вас пока нет подписчиков</p>
+              </div>
+            ) : (
+              followers.map(follower => (
+                <UserItem 
+                  key={follower.id} 
+                  user={follower}
+                  isFollowing={following.some(f => f.followingId === follower.followerId)}
+                  followingId={follower.followerId}
+                />
+              ))
+            )}
+          </div>
+        )}
+
+        {activeTab === 'following' && (
+          <div className="following-list">
+            <h3>Люди, на которых Вы подписаны</h3>
+            {following.length === 0 ? (
+              <div className="empty-following">
+                <p>Вы пока ни на кого не подписаны</p>
+              </div>
+            ) : (
+              following.map(follow => (
+                <UserItem 
+                  key={follow.id} 
+                  user={follow}
+                  isFollowing={true}
+                  followId={follow.followingId}
+                />
+              ))
+            )}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};

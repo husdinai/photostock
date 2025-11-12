@@ -932,4 +932,276 @@ input:checked + .slider:before {
     width: 100%;
     max-width: 250px;
   }
+  /* Followers Page Styles */
+.followers-page {
+  padding: 20px 0;
+}
+
+.followers-header {
+  margin-bottom: 30px;
+  border-bottom: 1px solid #dbdbdb;
+  padding-bottom: 20px;
+}
+
+.followers-header h2 {
+  font-size: 24px;
+  font-weight: 400;
+  margin-bottom: 20px;
+}
+
+.followers-tabs {
+  display: flex;
+  gap: 20px;
+}
+
+.tab-btn {
+  background: none;
+  border: none;
+  padding: 10px 0;
+  font-size: 16px;
+  cursor: pointer;
+  color: #8e8e8e;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+.tab-btn.active {
+  color: #262626;
+  border-bottom-color: #262626;
+  font-weight: 600;
+}
+
+.followers-content h3 {
+  font-size: 18px;
+  margin-bottom: 20px;
+  color: #8e8e8e;
+  font-weight: 400;
+}
+
+.follower-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.follower-info {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.follower-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.follower-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.follower-username {
+  font-weight: 600;
+  font-size: 14px;
+  margin: 0;
+}
+
+.follower-name {
+  color: #8e8e8e;
+  font-size: 14px;
+  margin: 0;
+}
+
+.unfollow-btn {
+  background: #f0f0f0;
+  color: #262626;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.unfollow-btn:hover {
+  background: #e0e0e0;
+}
+
+.empty-followers,
+.empty-following {
+  text-align: center;
+  padding: 60px 20px;
+  color: #8e8e8e;
+}
+
+/* Feed Page Styles */
+.feed-page {
+  padding: 20px 0;
+}
+
+.feed-header {
+  margin-bottom: 30px;
+  border-bottom: 1px solid #dbdbdb;
+  padding-bottom: 20px;
+}
+
+.feed-header h2 {
+  font-size: 24px;
+  font-weight: 400;
+  margin-bottom: 10px;
+}
+
+.feed-subtitle {
+  color: #8e8e8e;
+  margin: 0;
+}
+
+.feed-publication {
+  background: white;
+  border: 1px solid #dbdbdb;
+  border-radius: 8px;
+  margin-bottom: 30px;
+  overflow: hidden;
+}
+
+.publication-header {
+  display: flex;
+  align-items: center;
+  padding: 14px 16px;
+  gap: 12px;
+}
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.user-info .username {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.post-time {
+  color: #8e8e8e;
+  font-size: 12px;
+}
+
+.publication-image img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.publication-actions {
+  display: flex;
+  padding: 10px 16px;
+  gap: 15px;
+}
+
+.action-btn {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.action-btn.save {
+  margin-left: auto;
+}
+
+.publication-info {
+  padding: 0 16px 16px;
+}
+
+.likes {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.caption {
+  margin-bottom: 5px;
+  line-height: 1.4;
+}
+
+.comments {
+  color: #8e8e8e;
+  margin-bottom: 5px;
+  cursor: pointer;
+}
+
+.time {
+  color: #8e8e8e;
+  font-size: 10px;
+  text-transform: uppercase;
+}
+
+.empty-feed {
+  text-align: center;
+  padding: 60px 20px;
+  color: #8e8e8e;
+}
+
+.empty-feed .empty-icon {
+  font-size: 64px;
+  margin-bottom: 20px;
+}
+
+.empty-feed h3 {
+  font-size: 24px;
+  margin-bottom: 10px;
+  color: #262626;
+}
+
+.empty-feed p {
+  margin-bottom: 20px;
+  font-size: 16px;
+}
+
+.discover-btn {
+  background: #0095f6;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background-color 0.2s;
+}
+
+.discover-btn:hover {
+  background: #0081d6;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .followers-tabs {
+    flex-direction: column;
+    gap: 10px;
+  }
+  
+  .follower-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 15px;
+  }
+  
+  .feed-publication {
+    margin-bottom: 20px;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+  }
+}
 }
