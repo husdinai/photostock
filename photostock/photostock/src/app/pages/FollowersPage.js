@@ -51,7 +51,7 @@ export const FollowersPage = () => {
   const UserItem = ({ user, isFollowing = false, followId = null }) => (
     <div className="follower-item">
       <div className="follower-info">
-        <img src={user?.avatar || 'https://static.thenounproject.com/png/4035892-200.png'} alt={user.username} className="follower-avatar" />
+        <img src={user?.avatar || 'https://cdn.vectorstock.com/i/500p/71/90/blank-avatar-placeholder-icon-vector-30257190.jpg'} alt={user.username} className="follower-avatar" />
         <div className="follower-details">
           <p className="follower-username">{user.username}</p>
           <p className="follower-name">{user.name}</p>

@@ -76,7 +76,7 @@ export const FeedPage = () => {
             <div key={publication.id} className="feed-publication">
               <div className="publication-header">
                 <img 
-                  src={publication.userAvatar} 
+                  src={publication?.userAvatar || 'https://cdn.vectorstock.com/i/500p/71/90/blank-avatar-placeholder-icon-vector-30257190.jpg'} 
                   alt="User" 
                   className="user-avatar" 
                 />

@@ -4,7 +4,7 @@ export const ProfileHeader = (props) => {
         <div className="profile-header">
           <div className="profile-info">
             <img 
-              src={userProfile?.avatar || 'https://static.thenounproject.com/png/4035892-200.png'}
+              src={userProfile?.avatar || 'https://cdn.vectorstock.com/i/500p/71/90/blank-avatar-placeholder-icon-vector-30257190.jpg'}
               alt="Profile" 
               className="profile-avatar" 
             />
