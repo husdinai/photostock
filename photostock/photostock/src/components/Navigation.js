@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 export const Navigation = (props) => {
     const {activeTab, onTabClick} = props
     return (

@@ -22,20 +22,31 @@ export const FollowersPage = () => {
       setFollowers(followersData);
       setFollowing(followingData);
     } catch (err) {
-      console.error('Error fetching followers data:', err);
+      console.log('Error fetching followers data:', err);
     }
   };
 
-  const handleUnfollow = async (followingId, username) => {
-    if (confirm(`Are you sure you want to unfollow ${username}?`)) {
-      try {
-        await apiService.unfollowUser(followingId);
-        setFollowing(prev => prev.filter(f => f.followingId !== followingId));
-      } catch (err) {
-        setError(`Failed to unfollow ${username}. Please try again.`);
-      }
+  const handleUnfollow = async (followId, username) => {
+  console.log('Attempting to unfollow:', { followId, username });
+  
+  if (confirm(`Are you sure you want to unfollow ${username}?`)) {
+    try {
+      console.log('Calling API with followId:', followId);
+      await apiService.unfollowUser(followId);
+      console.log('Unfollow successful');
+      
+      setFollowing(prev => {
+        console.log('Current following before filter:', prev);
+        const updated = prev.filter(f => f.id !== followId);
+        console.log('Following after filter:', updated);
+        return updated;
+      });
+    } catch (err) {
+      console.error('Full error details:', err);
+      // setError(`Failed to unfollow ${username}. Error: ${err.message}`);
     }
-  };
+  }
+};
 
   const handleFollowBack = async (followerId, username) => {
     try {
@@ -44,7 +55,7 @@ export const FollowersPage = () => {
       fetchFollowersData();
       alert(`You are now following ${username}!`);
     } catch (err) {
-      setError(`Failed to follow ${username}. Please try again.`);
+      console.log('Error following user:', err);
     }
   };
 
@@ -103,7 +114,7 @@ export const FollowersPage = () => {
                   key={follower.id} 
                   user={follower}
                   isFollowing={following.some(f => f.followingId === follower.followerId)}
-                  followingId={follower.followerId}
+                  followId={follower.followerId}
                 />
               ))
             )}

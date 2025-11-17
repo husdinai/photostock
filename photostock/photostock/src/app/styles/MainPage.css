@@ -112,16 +112,16 @@ body {
   flex: 1;
   margin-left: 120px;
   margin-right: 20px;
-  border: 2px solid #dbdbdb;
+  /* border: 1px solid #dbdbdb; */
   border-radius: 25px;
   padding: 30px;
   background-color: white;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  /* box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1); */
 }
 
 /* Profile Header */
 .profile-header {
-  margin-bottom: 40px;
+  margin-bottom: 10px;
 }
 
 .profile-info {
@@ -135,7 +135,7 @@ body {
   height: 50px;
   border-radius: 50%;
   object-fit: cover;
-  border: 3px solid #e0e0e0;
+  /* border: 2px solid #e0e0e0; */
 }
 
 .profile-details {
@@ -144,6 +144,7 @@ body {
 
 .profile-header-row {
   display: flex;
+  justify-content: space-between;
   align-items: center;
   gap: 15px;
   margin-bottom: 20px;
@@ -173,12 +174,6 @@ body {
   transform: scale(1.1);
 }
 
-.profile-stats {
-  display: flex;
-  gap: 40px;
-  margin-bottom: 20px;
-}
-
 .stat {
   display: flex;
   flex-direction: column;
@@ -196,19 +191,13 @@ body {
 
 .profile-bio {
   font-size: 16px;
-  line-height: 1.5;
-  margin-bottom: 15px;
-}
-
-.profile-actions {
-  display: flex;
-  gap: 15px;
-  flex-wrap: wrap;
+  line-height: 1;
+  margin-bottom: 10px;
 }
 
 .upload-publication-btn {
-  background: #0095f6;
-  color: white;
+  background: #e8def8;
+  color: black;
   border: none;
   padding: 12px 24px;
   border-radius: 8px;
@@ -219,7 +208,8 @@ body {
 }
 
 .upload-publication-btn:hover {
-  background: #0081d6;
+  background: #625b71;
+  color: white;
 }
 
 .clear-all-btn {
@@ -240,7 +230,7 @@ body {
 
 /* Publications Section */
 .publications-section {
-  border-top: 1px solid #dbdbdb;
+  /* border-top: 1px solid #dbdbdb; */
   padding-top: 20px;
 }
 
@@ -254,8 +244,9 @@ body {
 }
 
 .section-header h2 {
-  font-size: 24px;
-  font-weight: 400;
+  font-size: 36px;
+  font: bold;
+  /* font-weight: 400; */
   color: #262626;
   margin: 0;
 }
@@ -264,11 +255,12 @@ body {
   display: flex;
   align-items: center;
   gap: 20px;
+  padding: 10px 16px;
 }
 
 .add-publication-btn {
-  background: #0095f6;
-  color: white;
+  background: #e8def8;
+  color: black;
   border: none;
   padding: 10px 20px;
   border-radius: 6px;
@@ -279,7 +271,8 @@ body {
 }
 
 .add-publication-btn:hover {
-  background: #0081d6;
+  background: #625b71;
+  color: white;
 }
 
 .publication-count {
@@ -695,7 +688,7 @@ input:checked + .slider:before {
 }
 
 .upload-btn {
-  background: #0095f6;
+  background: #e8def8;
   color: white;
   border: none;
   padding: 10px 20px;
@@ -745,25 +738,10 @@ input:checked + .slider:before {
   text-align: center;
 }
 
-/* Right Sidebar */
-.suggestions-sidebar {
-  width: 300px;
-  position: fixed;
-  top: 60px;
-  right: 20px;
-}
-
 .user-profile {
   display: flex;
   align-items: center;
   margin-bottom: 20px;
-}
-
-.profile-pic {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  margin-right: 15px;
 }
 
 .user-info .username {
@@ -836,17 +814,6 @@ input:checked + .slider:before {
   cursor: pointer;
 }
 
-/* Responsive Design */
-@media (max-width: 1000px) {
-  .suggestions-sidebar {
-    display: none;
-  }
-  
-  .main-content {
-    margin-right: 0;
-  }
-}
-
 @media (max-width: 768px) {
   .sidebar {
     display: none;
@@ -868,18 +835,6 @@ input:checked + .slider:before {
     align-items: center;
     text-align: center;
     gap: 20px;
-  }
-  
-  .profile-header-row {
-    justify-content: center;
-  }
-  
-  .profile-stats {
-    justify-content: center;
-  }
-  
-  .profile-actions {
-    justify-content: center;
   }
   
   .publications-grid {
@@ -926,6 +881,10 @@ input:checked + .slider:before {
   .profile-actions {
     flex-direction: column;
     align-items: center;
+    justify-content: center;
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
   }
   
   .upload-publication-btn, .clear-all-btn {
@@ -1103,12 +1062,6 @@ input:checked + .slider:before {
   width: 100%;
   height: auto;
   display: block;
-}
-
-.publication-actions {
-  display: flex;
-  padding: 10px 16px;
-  gap: 15px;
 }
 
 .action-btn {
