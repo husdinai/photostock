@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FullscreenModal } from "./FullscreenModal";
+import { FullscreenModal } from "./FullscreenModal/FullscreenModal";
 
 export const PublicationsGrid = (props) => {
   const {publications, onDeletePublication, onOpenFullscreen, onPublicationUpdate} = props;

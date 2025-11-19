@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { apiService } from '../services/api';
-import { FullscreenModal } from '../../components/FullscreenModal';
+import { FullscreenModal } from '../../components/FullscreenModal/FullscreenModal';
 
 export const FeedPage = () => {
   const [feedPublications, setFeedPublications] = useState([]);
