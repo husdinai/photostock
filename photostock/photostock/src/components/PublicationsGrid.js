@@ -1,5 +1,29 @@
+import { useState } from "react";
+import { FullscreenModal } from "./FullscreenModal";
+
 export const PublicationsGrid = (props) => {
-    const {publications, onDeletePublication} = props
+  const {publications, onDeletePublication, onOpenFullscreen, onPublicationUpdate} = props;
+  const [selectedPublication, setSelectedPublication] = useState(null);
+  const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
+
+  const openFullscreen = (publication) => {
+    setSelectedPublication(publication);
+    setIsFullscreenOpen(true);
+    if (onOpenFullscreen) {
+      onOpenFullscreen(publication);
+    }
+  };
+
+  const closeFullscreen = () => {
+    setIsFullscreenOpen(false);
+    setSelectedPublication(null);
+  };
+
+  const handlePublicationUpdate = (updatedPublication) => {
+    if (onPublicationUpdate) {
+      onPublicationUpdate(updatedPublication);
+    }
+  };
 
   if (publications.length === 0) {
     return (
@@ -11,30 +35,54 @@ export const PublicationsGrid = (props) => {
   }
 
   return (
-        <div className="publications-grid">
-          {publications.map(publication => (
-            <div key={publication.id} className="publication-item">
-              <img 
-                src={publication.image} 
-                alt={`Publication ${publication.id}`}
-                className="publication-image" 
-              />
-              <div className="publication-overlay">
-                <button 
-                  className="delete-btn"
-                  onClick={(e) => onDeletePublication(publication.id, e)}
-                  title="Delete publication"
-                >
-                  🗑️
-                </button>
+    <>
+      <div className="publications-grid">
+        {publications.map(publication => (
+          <div 
+            key={publication.id} 
+            className="publication-item"
+            onClick={() => openFullscreen(publication)}
+          >
+            <img 
+              src={publication.image} 
+              alt={`Publication ${publication.id}`}
+              className="publication-image" 
+            />
+            <div className="publication-overlay">
+              <div className="publication-stats">
+                <span className="stat">❤️ {publication.likes}</span>
+                <span className="stat">💬 {publication.comments?.length || 0}</span>
               </div>
-              {publication.caption && (
-                <div className="publication-caption">
-                  {publication.caption}
-                </div>
-              )}
+              <button 
+                className="delete-btn"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onDeletePublication(publication.id, e);
+                }}
+                title="Delete publication"
+              >
+                🗑️
+              </button>
             </div>
-          ))}
-        </div>
-        )
-}
+            {publication.caption && (
+              <div className="publication-caption">
+                {publication.caption}
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+
+      {selectedPublication && (
+        <FullscreenModal
+          publication={selectedPublication}
+          isOpen={isFullscreenOpen}
+          onClose={closeFullscreen}
+          currentUserId={1}
+          onPublicationUpdate={handlePublicationUpdate}
+        />
+      )}
+    </>
+  );
+};
