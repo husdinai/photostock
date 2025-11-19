@@ -84,26 +84,109 @@ export const apiService = {
   },
 
   // Unfollow user
-  async unfollowUser(followingId) {
-    // Сначала получаем все подписки чтобы найти ID записи
-    const response = await fetch(`${API_BASE}/following`);
-    if (!response.ok) throw new Error('Failed to fetch following list');
-    
-    const followingList = await response.json();
-    
-    // Находим запись по followingId (ID пользователя, а не ID записи)
-    const followRecord = followingList.find(f => f.followingId === followingId && f.userId === 1);
-    
-    if (!followRecord) {
-      throw new Error('Follow record not found');
-    }
+  async unfollowUser(followId) {
+  console.log('API: Unfollowing user with ID:', followId);
+  
+  const response = await fetch(`${API_BASE}/following/${followId}`, {
+    method: 'DELETE',
+  });
+  
+  if (!response.ok) {
+    const errorText = await response.text();
+    console.error('API: Unfollow failed:', errorText);
+    throw new Error(`Failed to unfollow user: ${response.status}`);
+  }
+  
+  console.log('API: Unfollow successful');
+  return { message: 'Unfollowed successfully' };
+},
 
-    // Удаляем по ID записи
-    const deleteResponse = await fetch(`${API_BASE}/following/${followRecord.id}`, {
-      method: 'DELETE',
+  // Like publication
+  async likePublication(publicationId, userId) {
+    const response = await fetch(`${API_BASE}/publications/${publicationId}`);
+    if (!response.ok) throw new Error('Failed to fetch publication');
+    
+    const publication = await response.json();
+    
+    const updatedPublication = {
+      ...publication,
+      likes: publication.likes + 1,
+      likedBy: [...(publication.likedBy || []), userId]
+    };
+    
+    const updateResponse = await fetch(`${API_BASE}/publications/${publicationId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updatedPublication),
     });
     
-    if (!deleteResponse.ok) throw new Error('Failed to unfollow user');
-    return { message: 'Unfollowed successfully' };
+    if (!updateResponse.ok) throw new Error('Failed to like publication');
+    return updatedPublication;
+  },
+
+  // Unlike publication
+  async unlikePublication(publicationId, userId) {
+    const response = await fetch(`${API_BASE}/publications/${publicationId}`);
+    if (!response.ok) throw new Error('Failed to fetch publication');
+    
+    const publication = await response.json();
+    
+    const updatedPublication = {
+      ...publication,
+      likes: Math.max(0, publication.likes - 1),
+      likedBy: (publication.likedBy || []).filter(id => id !== userId)
+    };
+    
+    const updateResponse = await fetch(`${API_BASE}/publications/${publicationId}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updatedPublication),
+    });
+    
+    if (!updateResponse.ok) throw new Error('Failed to unlike publication');
+    return updatedPublication;
+  },
+
+  // Add comment - FIXED VERSION
+async addComment(publicationId, commentData) {
+  
+  const response = await fetch(`${API_BASE}/publications/${publicationId}`);
+  if (!response.ok) throw new Error('Failed to fetch publication');
+  
+  const publication = await response.json();
+  
+
+  // Create the new comment object
+  const newComment = {
+    id: Date.now(), 
+    userId: commentData.userId,
+    username: commentData.username,
+    avatar: commentData.avatar,
+    text: commentData.text,
+    timestamp: new Date().toISOString()
+  };
+
+  // Get current comments - handle both array and number cases
+  let currentComments;
+  if (Array.isArray(publication.comments)) {
+    currentComments = publication.comments;
+  } else {
+    currentComments = [];
   }
+
+  // Create updated publication 
+  const updatedPublication = {
+    ...publication,
+    comments: [...currentComments, newComment] 
+  };
+
+  const updateResponse = await fetch(`${API_BASE}/publications/${publicationId}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(updatedPublication),
+  });
+  
+  const result = await updateResponse.json();
+  return result;
+}
 };

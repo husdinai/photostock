@@ -13,10 +13,7 @@ import { FeedPage } from './FeedPage';
 const MainPage = () => {
   const [activeTab, setActiveTab] = useState('Главная');
   const [myPublications, setMyPublications] = useState([]);
-  const [userProfile, setUserProfile] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  
+  const [userProfile, setUserProfile] = useState(null);  
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
 
@@ -26,24 +23,26 @@ const MainPage = () => {
 
   const fetchData = async () => {
     try {
-      setLoading(true);
-      setError(null);
       
       const [publications, profile] = await Promise.all([
         apiService.getPublications(),
         apiService.getUserProfile()
       ]);
       
-      // Filter to show only current user's publications on main page
       const myPubs = publications.filter(pub => pub.userId === 1);
       setMyPublications(myPubs);
       setUserProfile(profile);
     } catch (err) {
-      setError('Failed to load data. Please check if JSON Server is running on port 3001.');
       console.error('Error fetching data:', err);
-    } finally {
-      setLoading(false);
     }
+  };
+
+  const handlePublicationUpdate = (updatedPublication) => {
+    setMyPublications(prev => 
+      prev.map(pub => 
+        pub.id === updatedPublication.id ? updatedPublication : pub
+      )
+    );
   };
 
   const handleUpload = async (publicationData) => {
@@ -55,12 +54,11 @@ const MainPage = () => {
   const handleDeletePublication = async (publicationId, event) => {
     event.stopPropagation();
     
-    if (confirm('Are you sure you want to delete this publication?')) {
+    if (confirm('Вы уверены, что хотите удалить публикацию?')) {
       try {
         await apiService.deletePublication(publicationId);
         setMyPublications(prev => prev.filter(pub => pub.id !== publicationId));
       } catch (err) {
-        setError('Failed to delete publication. Please try again.');
         console.error('Error deleting publication:', err);
       }
     }
@@ -79,6 +77,7 @@ const MainPage = () => {
             <PublicationsGrid 
               publications={myPublications}
               onDeletePublication={handleDeletePublication}
+              onPublicationUpdate={handlePublicationUpdate}
             />
           </div>
           </>
@@ -101,7 +100,6 @@ const MainPage = () => {
         isOpen={showUploadModal}
         onClose={() => setShowUploadModal(false)}
         onUpload={handleUpload}
-        error={error}
       />
 
       <SettingsModal 

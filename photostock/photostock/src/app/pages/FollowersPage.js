@@ -26,27 +26,25 @@ export const FollowersPage = () => {
     }
   };
 
-  const handleUnfollow = async (followId, username) => {
-  console.log('Attempting to unfollow:', { followId, username });
-  
-  if (confirm(`Are you sure you want to unfollow ${username}?`)) {
-    try {
-      console.log('Calling API with followId:', followId);
-      await apiService.unfollowUser(followId);
-      console.log('Unfollow successful');
-      
-      setFollowing(prev => {
-        console.log('Current following before filter:', prev);
-        const updated = prev.filter(f => f.id !== followId);
-        console.log('Following after filter:', updated);
-        return updated;
-      });
-    } catch (err) {
-      console.error('Full error details:', err);
-      // setError(`Failed to unfollow ${username}. Error: ${err.message}`);
+  const handleUnfollow = async (followingId, username, followRecordId) => {
+    if (confirm(`Вы уверены, что хотите отписаться от ${username}?`)) {
+      try {
+        console.log('Unfollowing:', { followingId, username, followRecordId });
+        
+        await apiService.unfollowUser(followRecordId || followingId);
+        
+        setFollowing(prev => prev.filter(f => {
+          if (followRecordId) {
+            return f.id !== followRecordId;
+          } else {
+            return f.followingId !== followingId;
+          }
+        }));
+      } catch (err) {
+        console.error('Error unfollowing user:', err);
+      }
     }
-  }
-};
+  };
 
   const handleFollowBack = async (followerId, username) => {
     try {
@@ -59,7 +57,7 @@ export const FollowersPage = () => {
     }
   };
 
-  const UserItem = ({ user, isFollowing = false, followId = null }) => (
+  const UserItem = ({ user, isFollowing = false, followingId = null, followRecordId = null }) => (
     <div className="follower-item">
       <div className="follower-info">
         <img src={user?.avatar || 'https://cdn.vectorstock.com/i/500p/71/90/blank-avatar-placeholder-icon-vector-30257190.jpg'} alt={user.username} className="follower-avatar" />
@@ -71,12 +69,17 @@ export const FollowersPage = () => {
       {isFollowing ? (
         <button 
           className="unfollow-btn"
-          onClick={() => handleUnfollow(followId, user.username)}
+          onClick={() => handleUnfollow(followingId, user.username, followRecordId)}
         >
           Отписаться
         </button>
       ) : (
-        <button className="follow-btn" onClick={() => handleFollowBack(user.followerId || user.id, user.username)}>Подписаться</button>
+        <button 
+          className="follow-btn" 
+          onClick={() => handleFollowBack(user.followerId || user.id, user.username)}
+        >
+          Подписаться
+        </button>
       )}
     </div>
   );
@@ -114,7 +117,8 @@ export const FollowersPage = () => {
                   key={follower.id} 
                   user={follower}
                   isFollowing={following.some(f => f.followingId === follower.followerId)}
-                  followId={follower.followerId}
+                  followingId={follower.followerId}
+                  followRecordId={following.find(f => f.followingId === follower.followerId)?.id}
                 />
               ))
             )}
@@ -134,7 +138,8 @@ export const FollowersPage = () => {
                   key={follow.id} 
                   user={follow}
                   isFollowing={true}
-                  followId={follow.followingId}
+                  followingId={follow.followingId}
+                  followRecordId={follow.id}
                 />
               ))
             )}

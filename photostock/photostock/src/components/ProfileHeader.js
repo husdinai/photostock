@@ -10,7 +10,7 @@ export const ProfileHeader = (props) => {
             />
             <div className="profile-details">
               <div className="profile-header-row">
-                <h2 className="profile-username">{userProfile?.name + ' ' + userProfile?.surname}</h2>
+                <h2 className="profile-username">{userProfile?.name}</h2>
                 <img
                   src="https://upload.wikimedia.org/wikipedia/commons/6/6d/Windows_Settings_app_icon.png"
                   alt="Settings"
