@@ -5,9 +5,7 @@ from django.utils import timezone
 import uuid
 
 class User(AbstractUser):
-    username = models.CharField(unique=True, max_length=30)
     name = models.TextField(max_length=200)
-    email = models.EmailField()
     bio = models.TextField(max_length=500, blank=True)
     avatar = models.ImageField(upload_to='avatar/')
     followers_count = models.PositiveIntegerField(default=0)
@@ -36,7 +34,6 @@ class Like(models.Model):
         return f"{self.user.username} liked {self.publication}"
 
 class Comment(models.Model):
-    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='comments')
     publication = models.ForeignKey(Publication, on_delete=models.CASCADE, related_name='comments')
     text = models.TextField(max_length=1000)    
