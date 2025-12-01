@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 
 export const UploadModal = (props) => {
-  const { isOpen, onClose, onUpload, propError } = props
+  const { isOpen, onClose, onUpload} = props
   const [selectedFile, setSelectedFile] = useState(null);
   const [imagePreview, setImagePreview] = useState(null);
   const [uploadCaption, setUploadCaption] = useState('');
@@ -14,7 +14,7 @@ export const UploadModal = (props) => {
     const file = event.target.files[0];
     if (file && file.type.startsWith('image/')) {
       if (file.size > 5 * 1024 * 1024) {
-        setError('File size too large. Please select an image smaller than 5MB.');
+        setError('Размер файла слишком большой. Выберите изображение размером менее 5 МБ.');
         return;
       }
       
@@ -23,7 +23,7 @@ export const UploadModal = (props) => {
       const previewUrl = URL.createObjectURL(file);
       setImagePreview(previewUrl);
     } else {
-      setError('Please select a valid image file (JPG, PNG, etc.).');
+      setError('Пожалуйста, выберите допустимый файл изображения (JPG, PNG и т. д.).');
     }
   };
 
@@ -35,11 +35,14 @@ export const UploadModal = (props) => {
         
         const publicationData = {
           image: base64Image,
-          caption: uploadCaption || 'New publication',
+          caption: uploadCaption || 'Новая публикация',
           likes: 0,
-          comments: 0,
+          comments: [],
           timestamp: new Date().toISOString(),
-          userId: 1
+          userId: 1,
+          username: 'your_username',
+          userAvatar: 'https://cdn.vectorstock.com/i/500p/71/90/blank-avatar-placeholder-icon-vector-30257190.jpg',
+          likedBy: []
         };
         
         await onUpload(publicationData);
@@ -115,7 +118,7 @@ export const UploadModal = (props) => {
                   </div>
                 </div>
               )}
-              {(error || propError) && <div className="error-message">{error || propError}</div>}
+              {(error) && <div className="error-message">{error}</div>}
             </div>
             <div className="modal-actions">
               <button className="cancel-btn" onClick={handleClose}>
@@ -133,5 +136,3 @@ export const UploadModal = (props) => {
         </div>
   );
 };
-
-// export default UploadModal;

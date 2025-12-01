@@ -1,29 +1,14 @@
-import { useState } from "react";
+import { Tab } from "./NavigationTab"
 
-export const Navigation = () => {
-    const [activeTab, setActiveTab] = useState('Главная');
+export const Navigation = (props) => {
+    const {activeTab, onTabClick} = props
     return (
         <nav className="main-nav">
             <ul>
-              <li 
-                className={activeTab === 'Главная' ? 'active' : ''}
-                onClick={() => setActiveTab('Главная')}
-              >
-                Главная
-              </li>
-              <li 
-                className={activeTab === 'Подписки' ? 'active' : ''}
-                // onClick={() => setActiveTab('Подписки')} 
-              >
-                Подписки
-              </li>
-              <li 
-                className={activeTab === 'Новое' ? 'active' : ''}
-                // onClick={() => setActiveTab('Новое')}
-              >
-                Новое
-              </li>
+              <Tab activeTab={activeTab} onTabClick={onTabClick} tabName="Главная"/>
+              <Tab activeTab={activeTab} onTabClick={onTabClick} tabName="Подписки"/>
+              <Tab activeTab={activeTab} onTabClick={onTabClick} tabName="Новое"/>
             </ul>
           </nav>
     )
-}
+};
