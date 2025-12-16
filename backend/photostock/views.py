@@ -1,38 +1,75 @@
-from rest_framework import viewsets, status
+from rest_framework import viewsets, status, permissions
 from rest_framework.response import Response
+from rest_framework.views import APIView
+from rest_framework_simplejwt.tokens import RefreshToken
 from .models import *
 from .serializers import *
+from django.db.models import Q
+from django.shortcuts import get_object_or_404
+class UserRegistrationView(APIView):
+    permission_classes = [permissions.AllowAny]
+    
+    def post(self, request):
+        serializer = UserRegistrationSerializer(data=request.data)
+        if serializer.is_valid():
+            user = serializer.save()
+            refresh = RefreshToken.for_user(user)
+            return Response({
+                'user': UserSerializer(user, context={'request': request}).data,
+                'refresh': str(refresh),
+                'access': str(refresh.access_token),
+            }, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+class UserLoginView(APIView):
+    permission_classes = [permissions.AllowAny]
+    
+    def post(self, request):
+        serializer = UserLoginSerializer(data=request.data, context={'request': request})
+        if serializer.is_valid():
+            user = serializer.validated_data['user']
+            refresh = RefreshToken.for_user(user)
+            return Response({
+                'user': UserSerializer(user, context={'request': request}).data,
+                'refresh': str(refresh),
+                'access': str(refresh.access_token),
+            })
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
+class UserProfileView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def get(self, request):
+        serializer = UserSerializer(request.user, context={'request': request})
+        return Response(serializer.data)
+    
+    def put(self, request):
+        serializer = UserSerializer(request.user, data=request.data, partial=True, context={'request': request})
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+    
 class UserViewSet(viewsets.ModelViewSet):
     queryset = User.objects.all()
     serializer_class = UserSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
 
 class PublicationViewSet(viewsets.ModelViewSet):
     queryset = Publication.objects.all().select_related('user').order_by('-created_at')
     serializer_class = PublicationSerializer
     lookup_field = 'id'
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
     
     def perform_create(self, serializer):
-        demo_user = User.objects.first()
-        if demo_user:
-            serializer.save(user=demo_user)
-        else:
-            demo_user = User.objects.create_user(
-                username='demo',
-                name='Demo User',
-                password='password123'
-            )
-            serializer.save(user=demo_user)
+        serializer.save(user=self.request.user)
 
     def like_action(self, request, id=None):
         publication = self.get_object()
-        demo_user = User.objects.first()
-        
-        if not demo_user:
-            return Response({'error': 'No users available'}, status=status.HTTP_400_BAD_REQUEST)
+        user = request.user
         
         like, created = Like.objects.get_or_create(
-            user=demo_user,
+            user=user,
             publication=publication
         )
         
@@ -49,62 +86,112 @@ class PublicationViewSet(viewsets.ModelViewSet):
     def comments_list(self, request, id=None):
         publication = self.get_object()
         comments = publication.comments.all().select_related('user')
-        serializer = CommentSerializer(comments, many=True)
+        serializer = CommentSerializer(comments, many=True, context={'request': request})
         return Response(serializer.data)
 
     def add_comment(self, request, id=None):
         publication = self.get_object()
-        demo_user = User.objects.first()
+        serializer = CommentSerializer(data=request.data, context={'request': request})
         
-        if not demo_user:
-            return Response({'error': 'No users available'}, status=status.HTTP_400_BAD_REQUEST)
-        
-        serializer = CommentSerializer(data=request.data)
         if serializer.is_valid():
-            comment = serializer.save(user=demo_user, publication=publication)
+            comment = serializer.save(user=request.user, publication=publication)
             publication.comments_count += 1
             publication.save()
-            return Response(CommentSerializer(comment).data, status=status.HTTP_201_CREATED)
+            return Response(CommentSerializer(comment, context={'request': request}).data, 
+                          status=status.HTTP_201_CREATED)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 class CommentViewSet(viewsets.ModelViewSet):
     queryset = Comment.objects.all().select_related('user')
     serializer_class = CommentSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
     
     def perform_create(self, serializer):
-        demo_user = User.objects.first()
-        if demo_user:
-            serializer.save(user=demo_user)
+        serializer.save(user=self.request.user)
+
 
 class LikeViewSet(viewsets.ModelViewSet):
     queryset = Like.objects.all().select_related('user', 'publication')
     serializer_class = LikeSerializer
+    permission_classes = [permissions.IsAuthenticated]
     
     def perform_create(self, serializer):
-        demo_user = User.objects.first()
-        if demo_user:
-            serializer.save(user=demo_user)
+        serializer.save(user=self.request.user)
 
 class FollowViewSet(viewsets.ModelViewSet):
     queryset = Follow.objects.all().select_related('follower', 'following')
     serializer_class = FollowSerializer
+    permission_classes = [permissions.IsAuthenticated]
     
     def perform_create(self, serializer):
-        demo_user = User.objects.first()
-        if demo_user:
-            following_user = serializer.validated_data.get('following')
-            if following_user == demo_user:
-                raise serializers.ValidationError("You cannot follow yourself")
-            serializer.save(follower=demo_user)
+        following_user = serializer.validated_data.get('following')
+        if following_user == self.request.user:
+            raise serializers.ValidationError("You cannot follow yourself")
+        serializer.save(follower=self.request.user)
 
 class FeedViewSet(viewsets.ViewSet):
+    permission_classes = [permissions.IsAuthenticated]
     def list(self, request):
-        publications = Publication.objects.all().select_related('user').order_by('-created_at')
-        serializer = PublicationSerializer(publications, many=True)
+        followed_users = User.objects.filter(followers__follower=request.user)
+        publications = Publication.objects.filter(
+            Q(user__in=followed_users) | Q(user=request.user)
+        ).select_related('user').order_by('-created_at')
+        
+        serializer = PublicationSerializer(publications, many=True, context={'request': request})
         return Response(serializer.data)
 
 class UserPublicationsViewSet(viewsets.ViewSet):
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    
     def list(self, request, user_id=None):
-        publications = Publication.objects.filter(user_id=user_id).select_related('user').order_by('-created_at')
-        serializer = PublicationSerializer(publications, many=True)
+        user = get_object_or_404(User, id=user_id)
+        publications = Publication.objects.filter(user=user).select_related('user').order_by('-created_at')
+        serializer = PublicationSerializer(publications, many=True, context={'request': request})
+        return Response(serializer.data)
+    
+class FollowUserView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def post(self, request, user_id):
+        user_to_follow = get_object_or_404(User, id=user_id)
+        
+        if user_to_follow == request.user:
+            return Response(
+                {'error': 'You cannot follow yourself'}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        follow, created = Follow.objects.get_or_create(
+            follower=request.user,
+            following=user_to_follow
+        )
+
+        if created:
+            request.user.following_count += 1
+            user_to_follow.followers_count += 1
+            request.user.save()
+            user_to_follow.save()
+            return Response({'status': 'followed'})
+        else:
+            follow.delete()
+            request.user.following_count -= 1
+            user_to_follow.followers_count -= 1
+            request.user.save()
+            user_to_follow.save()
+            return Response({'status': 'unfollowed'})
+
+class FollowersListView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def get(self, request):
+        followers = User.objects.filter(following__follower=request.user)
+        serializer = UserSerializer(followers, many=True, context={'request': request})
+        return Response(serializer.data)
+
+class FollowingListView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def get(self, request):
+        following = User.objects.filter(followers__following=request.user)
+        serializer = UserSerializer(following, many=True, context={'request': request})
         return Response(serializer.data)

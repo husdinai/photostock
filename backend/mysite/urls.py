@@ -17,6 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 from rest_framework.routers import DefaultRouter
+from rest_framework_simplejwt.views import TokenRefreshView, TokenVerifyView
 from photostock import views
 
 router = DefaultRouter()
@@ -30,5 +31,11 @@ router.register(r'follows', views.FollowViewSet, basename='follow')
 urlpatterns = [
     path("photostock/", include("photostock.urls")),
     path('admin/', admin.site.urls),
-    path('api/', include(router.urls))
+    path('api/', include(router.urls)),
+
+    path('api/auth/register/', views.UserRegistrationView.as_view(), name='register'),
+    path('api/auth/login/', views.UserLoginView.as_view(), name='login'),
+    path('api/auth/profile/', views.UserProfileView.as_view(), name='profile'),
+    path('api/auth/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    path('api/auth/token/verify/', TokenVerifyView.as_view(), name='token_verify'),
 ]

@@ -5,14 +5,32 @@ from django.utils import timezone
 import uuid
 
 class User(AbstractUser):
-    name = models.TextField(max_length=200)
+    username = models.CharField(
+        max_length=150,
+        unique=True,
+    )
+    USERNAME_FIELD = 'email'
+    REQUIRED_FIELDS = ['username']
+    email = models.EmailField('email address', unique=True)
+    name = models.CharField(max_length=200)
     bio = models.TextField(max_length=500, blank=True)
-    avatar = models.ImageField(upload_to='avatar/')
+    avatar = models.ImageField(upload_to='avatar/', blank=True, null=True)
     followers_count = models.PositiveIntegerField(default=0)
     following_count = models.PositiveIntegerField(default=0)
     
+    groups = models.ManyToManyField(
+        'auth.Group',
+        related_name='photostock_user_set',
+        blank=True,
+    )
+    user_permissions = models.ManyToManyField(
+        'auth.Permission',
+        related_name='photostock_user_set',
+        blank=True,
+    )
+    
     def __str__(self):
-        return self.username
+        return self.email
 
 class Publication(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
