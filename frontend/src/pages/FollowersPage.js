@@ -126,15 +126,6 @@ export const FollowersPage = () => {
     );
   };
 
-  if (isLoading) {
-    return (
-      <div className="followers-page loading">
-        <div className="loading-spinner"></div>
-        <p>Загрузка...</p>
-      </div>
-    );
-  }
-
   return (
     <div className="main-page">
       <div className="content-container">

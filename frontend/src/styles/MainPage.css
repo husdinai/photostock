@@ -1787,7 +1787,7 @@ input:checked + .slider:before {
 }
 
 .auth-button:disabled {
-  background-color: #b2dffc;
+  background-color: #625b71;
   cursor: not-allowed;
 }
 
@@ -1833,4 +1833,57 @@ input:checked + .slider:before {
 
 .back-button:hover {
   color: #3897f0;
+}
+.comment-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+
+.comment-input {
+  flex: 1;
+  min-width: 0; /* Important for text truncation */
+  padding: 8px 12px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 14px;
+  transition: border-color 0.2s;
+}
+
+.comment-form-buttons {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.close-modal-btn,
+.post-comment-btn {
+  padding: 8px 12px; /* Reduced padding */
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+.post-comment-btn {
+  background: #625b71;
+  color: white;
+}
+
+.close-modal-btn {
+  background: #f5f5f5;
+  color: #666;
+}
+
+.close-modal-btn:hover {
+  background: #e8e8e8;
+  color: #333;
+}
+
+.post-comment-btn:hover {
+  background: #534d62;
 }

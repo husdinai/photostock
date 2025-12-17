@@ -12,10 +12,6 @@ function App() {
   const ProtectedRoute = ({ children }) => {
     const { user, loading } = useAuth(); // ✅ Now this works correctly
     
-    if (loading) {
-      return <div>Loading...</div>;
-    }
-    
     return user ? children : <Navigate to="/login" replace />;
   };
 

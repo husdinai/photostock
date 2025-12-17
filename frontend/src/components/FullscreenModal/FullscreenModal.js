@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { apiService } from '../../services/api.js';
-import FullscreenHeader from './FullscreenHeader';
 import FullscreenImage from './FullscreenImage';
 import FullscreenComments from './FullscreenComments';
 import FullscreenActions from './FullscreenActions';
@@ -217,19 +216,6 @@ export const FullscreenModal = ({
       onClick={handleOverlayClick}
     >
       <div className="fullscreen-modal-content" onClick={(e) => e.stopPropagation()}>
-        <FullscreenHeader
-          user={{
-            id: currentPublication.userId || '',
-            username: typeof currentPublication.username === 'object' && currentPublication.username !== null
-              ? JSON.stringify(currentPublication.username)
-              : currentPublication.username || '',
-            avatar: currentPublication.avatar || null,  // Changed from empty string to null
-            name: typeof currentPublication.name === 'object' && currentPublication.name !== null
-              ? JSON.stringify(currentPublication.name)
-              : currentPublication.name || ''
-          }}
-          onClose={handleClose}
-        />
         
         <div className="fullscreen-modal-body">
           <FullscreenImage image={currentPublication.image || null} />
@@ -289,6 +275,7 @@ export const FullscreenModal = ({
               isLiking={isLiking || false}
               onLike={handleLike}
               onAddComment={handleAddComment}
+              onClose={onClose}
             />
           </div>
         </div>

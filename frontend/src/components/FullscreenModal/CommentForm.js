@@ -1,4 +1,4 @@
-const CommentForm = ({ commentText, onChange, onSubmit }) => {
+const CommentForm = ({ commentText, onChange, onSubmit, onClose }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -22,12 +22,21 @@ const CommentForm = ({ commentText, onChange, onSubmit }) => {
         onChange={(e) => onChange(e.target.value)}
         className="comment-input"
       />
-      <button 
-        type="submit" 
-        className="post-comment-btn"
-      >
-      Отправить
-      </button>
+      <div className="comment-form-buttons">
+        <button
+          type="submit"
+          className="post-comment-btn"
+        >
+          Отправить
+        </button>
+        <button
+          type="button"
+          className="close-modal-btn"
+          onClick={onClose}
+        >
+          Закрыть
+        </button>
+      </div>
     </form>
   );
 };

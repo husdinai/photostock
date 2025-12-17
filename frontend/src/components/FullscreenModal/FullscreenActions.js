@@ -8,7 +8,8 @@ const FullscreenActions = ({
   isLiked,
   isLiking,
   onLike,
-  onAddComment
+  onAddComment,
+  onClose
 }) => {
   const [commentText, setCommentText] = useState('');
 
@@ -51,6 +52,7 @@ const FullscreenActions = ({
         commentText={commentText}
         onChange={setCommentText}
         onSubmit={handleSubmitComment}
+        onClose={onClose}
       />
     </div>
   );

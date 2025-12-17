@@ -126,11 +126,7 @@ const MainPage = () => {
 
   return (
     <div className="main-page">
-      {isLoading && !userProfile && (
-        <div className="loading-overlay">
-          <div className="loading-spinner">Загрузка...</div>
-        </div>
-      )}
+      {isLoading && !userProfile}
       {error && (
         <div className="error-message">
           Ошибка: {error}

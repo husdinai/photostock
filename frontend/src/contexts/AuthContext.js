@@ -140,7 +140,7 @@ export const AuthProvider = ({ children }) => {
       try {
         const errorData = JSON.parse(error.message);
         if (errorData.username) {
-          errorMessage = `Имя пользователя: ${errorData.username[0]}`;
+          errorMessage = `Никнейм: ${errorData.username[0]}`;
         } else if (errorData.email) {
           errorMessage = `Email: ${errorData.email[0]}`;
         } else if (errorData.password) {

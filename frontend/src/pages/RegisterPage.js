@@ -73,7 +73,7 @@ export const RegisterPage = () => {
           <input
             type="text"
             name="username"
-            placeholder="Имя пользователя"
+            placeholder="Никнейм"
             value={formData.username}
             onChange={handleChange}
             required

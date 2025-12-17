@@ -49,7 +49,7 @@ export const LoginPage = () => {
           <input
             type="text"
             name="username"
-            placeholder="Имя пользователя"
+            placeholder="Никнейм"
             value={credentials.username}
             onChange={handleChange}
             required
