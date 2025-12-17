@@ -31,23 +31,16 @@ export const UploadModal = (props) => {
     if (selectedFile && imagePreview) {
       try {
         setUploading(true);
-        const base64Image = await convertFileToBase64(selectedFile);
         
         const publicationData = {
-          image: base64Image,
-          caption: uploadCaption || 'Новая публикация',
-          likes: 0,
-          comments: [],
-          timestamp: new Date().toISOString(),
-          userId: 1,
-          username: 'your_username',
-          userAvatar: 'https://cdn.vectorstock.com/i/500p/71/90/blank-avatar-placeholder-icon-vector-30257190.jpg',
-          likedBy: []
+          image: selectedFile, // Pass the file object directly
+          caption: uploadCaption || 'Новая публикация'
         };
         
         await onUpload(publicationData);
         handleClose();
       } catch (err) {
+        console.error('Upload error:', err);
         setError('Failed to upload publication. Please try again.');
       } finally {
         setUploading(false);

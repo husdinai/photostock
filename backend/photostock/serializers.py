@@ -6,10 +6,11 @@ from .models import User, Publication, Like, Comment, Follow
 class UserRegistrationSerializer(serializers.ModelSerializer):
     password = serializers.CharField(write_only=True, required=True, validators=[validate_password])
     password2 = serializers.CharField(write_only=True, required=True)
+    email = serializers.EmailField(required=True)
 
     class Meta:
         model = User
-        fields = ('username', 'name', 'password', 'password2', 'bio', 'avatar')
+        fields = ('username', 'email', 'name', 'password', 'password2', 'bio', 'avatar')
         extra_kwargs = {
             'name': {'required': True}
         }
@@ -21,7 +22,8 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         validated_data.pop('password2')
-        user = User.objects.create_user(**validated_data)
+        email = validated_data.pop('email')
+        user = User.objects.create_user(email=email, **validated_data)
         return user
 
 class UserLoginSerializer(serializers.Serializer):
@@ -46,7 +48,7 @@ class UserSerializer(serializers.ModelSerializer):
         model = User
         fields = ('id', 'username', 'name', 'bio', 'avatar', 'followers_count', 'following_count', 'date_joined')
         read_only_fields = ('id', 'date_joined', 'followers_count', 'following_count')
-
+    
 class PublicationSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
     is_liked = serializers.SerializerMethodField()

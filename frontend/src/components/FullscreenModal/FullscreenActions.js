@@ -3,12 +3,12 @@
 import { useState } from 'react';
 import CommentForm from './CommentForm';
 
-const FullscreenActions = ({ 
-  publication, 
-  isLiked, 
-  isLiking, 
-  onLike, 
-  onAddComment 
+const FullscreenActions = ({
+  publication,
+  isLiked,
+  isLiking,
+  onLike,
+  onAddComment
 }) => {
   const [commentText, setCommentText] = useState('');
 
@@ -20,20 +20,34 @@ const FullscreenActions = ({
     return success;
   };
 
+  // Ensure publication.likes is a number
+  const likesCount = typeof publication.likes === 'object' && publication.likes !== null
+    ? parseInt(JSON.stringify(publication.likes)) || 0
+    : publication.likes || 0;
+
+  // Log the publication object to see what's being passed
+  console.log('FullscreenActions received publication:', publication);
+  console.log('FullscreenActions likesCount:', likesCount);
+  console.log('FullscreenActions isLiked:', isLiked);
+  console.log('FullscreenActions isLiking:', isLiking);
+
   return (
     <div className="fullscreen-actions">
       <div className="action-buttons">
-        <button 
+        <button
           className={`like-btn ${isLiked ? 'liked' : ''} ${isLiking ? 'loading' : ''}`}
-          onClick={onLike}
+          onClick={(e) => {
+            console.log('Like button clicked');
+            onLike(e);
+          }}
           disabled={isLiking}
         >
-          {isLiking ? '⏳' : (isLiked ? '❤️' : '🤍')} 
-          {publication.likes || 0}
+          {isLiking ? '⏳' : (isLiked ? '❤️' : '🤍')}
+          {likesCount}
         </button>
       </div>
 
-      <CommentForm 
+      <CommentForm
         commentText={commentText}
         onChange={setCommentText}
         onSubmit={handleSubmitComment}

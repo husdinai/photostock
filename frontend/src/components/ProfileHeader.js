@@ -1,5 +1,5 @@
 export const ProfileHeader = (props) => {
-    const { userProfile, onSettingsClick } = props
+    const { userProfile, onSettingsClick, onEditProfileClick } = props
       return (
         <div className="profile-header">
           <div className="profile-info">
@@ -11,16 +11,17 @@ export const ProfileHeader = (props) => {
             <div className="profile-details">
               <div className="profile-header-row">
                 <h2 className="profile-username">{userProfile?.name}</h2>
-                <img
-                  src="https://upload.wikimedia.org/wikipedia/commons/6/6d/Windows_Settings_app_icon.png"
-                  alt="Settings"
-                  style={{
-                    height: '30px',
-                    cursor: 'pointer',
-                    transition: 'transform 0.2s'
-                  }}
-                  onClick={onSettingsClick}
-                />
+                <button
+                  className="settings-icon-btn"
+                  onClick={onEditProfileClick}
+                  aria-label="Edit Profile"
+                >
+                  <img
+                    src="https://upload.wikimedia.org/wikipedia/commons/6/6d/Windows_Settings_app_icon.png"
+                    alt="Settings"
+                    style={{ height: '20px' }}
+                  />
+                </button>
               </div>
               <p className="profile-bio">
                 {userProfile?.bio || 'О себе коротко'}

@@ -46,6 +46,10 @@ class UserProfileView(APIView):
     def put(self, request):
         serializer = UserSerializer(request.user, data=request.data, partial=True, context={'request': request})
         if serializer.is_valid():
+            # Check if username is being changed and if it already exists
+            if 'username' in request.data and request.data['username'] != request.user.username:
+                if User.objects.filter(username=request.data['username']).exclude(id=request.user.id).exists():
+                    return Response({'username': ['A user with that username already exists.']}, status=status.HTTP_400_BAD_REQUEST)
             serializer.save()
             return Response(serializer.data)
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
@@ -91,14 +95,21 @@ class PublicationViewSet(viewsets.ModelViewSet):
 
     def add_comment(self, request, id=None):
         publication = self.get_object()
-        serializer = CommentSerializer(data=request.data, context={'request': request})
+        print("Request data:", request.data)  # Debug log
+        
+        # Add publication to the data before validation
+        comment_data = request.data.copy()
+        comment_data['publication'] = publication.id
+        
+        serializer = CommentSerializer(data=comment_data, context={'request': request})
         
         if serializer.is_valid():
-            comment = serializer.save(user=request.user, publication=publication)
+            comment = serializer.save(user=request.user)
             publication.comments_count += 1
             publication.save()
-            return Response(CommentSerializer(comment, context={'request': request}).data, 
+            return Response(CommentSerializer(comment, context={'request': request}).data,
                           status=status.HTTP_201_CREATED)
+        print("Serializer errors:", serializer.errors)  # Debug log
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 class CommentViewSet(viewsets.ModelViewSet):
@@ -179,6 +190,30 @@ class FollowUserView(APIView):
             request.user.save()
             user_to_follow.save()
             return Response({'status': 'unfollowed'})
+        
+class UnfollowUserView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+    
+    def post(self, request, user_id):
+        try:
+            user_to_unfollow = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return Response({'error': 'User not found'}, status=404)
+        
+        # Check if current user is actually following
+        if not request.user.following.filter(id=user_id).exists():
+            return Response({'error': 'Not following this user'}, status=400)
+        
+        # Remove from following
+        request.user.following.remove(user_to_unfollow)
+        
+        # Return updated counts
+        return Response({
+            'message': f'Unfollowed {user_to_unfollow.username}',
+            'is_following': False,
+            'following_count': request.user.following.count(),
+            'followers_count': user_to_unfollow.followers.count()
+        }, status=200)
 
 class FollowersListView(APIView):
     permission_classes = [permissions.IsAuthenticated]

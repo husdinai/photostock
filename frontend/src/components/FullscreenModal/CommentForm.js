@@ -17,7 +17,7 @@ const CommentForm = ({ commentText, onChange, onSubmit }) => {
     <form onSubmit={handleSubmit} className="comment-form">
       <input
         type="text"
-        placeholder="Add a comment..."
+        placeholder="Ваш комментарий..."
         value={commentText}
         onChange={(e) => onChange(e.target.value)}
         className="comment-input"
